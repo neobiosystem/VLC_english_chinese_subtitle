@@ -1,0 +1,7 @@
+.venv/
+models/
+*.srt
+__pycache__/
+*.pyc
+.env
+.DS_Store

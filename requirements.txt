@@ -1,0 +1,6 @@
+faster-whisper==1.2.1
+av==19.0.2
+anthropic
+pyobjc-framework-Cocoa
+huggingface_hub
+requests
