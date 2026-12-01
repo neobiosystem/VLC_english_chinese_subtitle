@@ -130,3 +130,7 @@ scripts/
 ```
 
 `--partials` 为预留项，当前未实现部分结果。
+
+## License
+
+MIT — see [LICENSE](LICENSE).
