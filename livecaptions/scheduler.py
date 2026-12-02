@@ -61,6 +61,14 @@ class CaptionScheduler(threading.Thread):
                 else:
                     self.sink.show(caption["en"], zh)
 
+    def adjust_delay(self, delta: float) -> None:
+        """Shift captions that are still waiting to be shown by ``delta`` seconds."""
+        if not delta:
+            return
+        with self._lock:
+            self._heap = [(due + delta, seq) for due, seq in self._heap]
+            heapq.heapify(self._heap)
+
     def clear(self) -> None:
         with self._lock:
             self._heap = []

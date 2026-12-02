@@ -122,7 +122,13 @@ class Pipeline:
         if self.translator is not None and self.executor is not None:
             # Translate first, then show English+Chinese together so a burst of
             # short captions can never race away the translation.
-            self.executor.submit(self._translate_and_submit, transcript)
+            if self.stop_event.is_set():
+                return
+            try:
+                self.executor.submit(self._translate_and_submit, transcript)
+            except RuntimeError:
+                # Executor already shut down (Ctrl-C / quit raced with a result).
+                return
         else:
             self.scheduler.submit_en(transcript)
 

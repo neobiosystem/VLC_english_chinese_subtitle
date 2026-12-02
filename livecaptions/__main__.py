@@ -9,6 +9,8 @@ import threading
 
 from .config import Config, default_model_path, load_dotenv, resolve_vlc_password
 
+log = logging.getLogger(__name__)
+
 DEFAULT_TRANSLATE_MODELS = ["deepseek-flash", "deepseek-v4-flash[1m]", "deepseek-v4-pro"]
 
 
@@ -50,6 +52,12 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--no-overlay", action="store_true")
     parser.add_argument("--duration", type=float, default=None, help="Auto-exit after N seconds.")
     parser.add_argument("--srt", default=None, help="Write an SRT file for debugging.")
+    parser.add_argument(
+        "--control-port",
+        type=int,
+        default=int(os.environ.get("CAPTIONS_CONTROL_PORT", "8765")),
+        help="UDP port for the control window (0 disables).",
+    )
     parser.add_argument("--log-level", default="INFO")
     return parser
 
@@ -125,10 +133,22 @@ def main(argv=None) -> int:
 
             threading.Thread(target=_auto_stop, daemon=True).start()
 
+        control = None
+        if args.control_port:
+            from .control import ControlServer
+
+            try:
+                control = ControlServer(cfg, pipeline, overlay, port=args.control_port)
+                control.start()
+            except OSError as exc:
+                log.warning("control server disabled: %s", exc)
+
         pipeline.start()
         try:
             overlay.run()  # blocks the main thread until Ctrl-C / stop
         finally:
+            if control is not None:
+                control.stop()
             pipeline.shutdown()
             overlay.close()
         return 0

@@ -15,4 +15,11 @@ if [ ! -f models/faster-whisper-base.en/model.bin ]; then
     --dest models/faster-whisper-base.en
 fi
 
+if [ -f .last-sync-delay ]; then
+  case " $* " in
+    *" --sync-delay "*) ;;
+    *) set -- --sync-delay "$(cat .last-sync-delay)" "$@" ;;
+  esac
+fi
+
 exec .venv/bin/python -m livecaptions "$@"
